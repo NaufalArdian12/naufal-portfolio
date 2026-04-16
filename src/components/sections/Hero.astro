@@ -63,14 +63,23 @@ import ImageTrail from "../ui/ImageTrail.tsx";
   <div class="w-full max-w-3xl mx-auto px-4 sm:px-6 md:px-12">
     <div
       class="flex flex-col sm:flex-row gap-3 sm:gap-4
-           justify-center md:justify-start items-center md:items-start
+           justify-center md:justify-start items-stretch sm:items-center md:items-start
            text-xl z-10 mb-64"
     >
-      <Button variant="primary" href="mailto:naufalportofolio12@gmail.com">
+      <Button
+        variant="primary"
+        href="mailto:naufalportofolio12@gmail.com"
+        class="w-full sm:w-auto"
+      >
         Talk with me
       </Button>
 
-      <Button variant="outline" href="/cv/CV_Naufal-Ardian.pdf" target="_blank">
+      <Button
+        variant="outline"
+        href="/cv/CV_Naufal-Ardian.pdf"
+        target="_blank"
+        class="w-full sm:w-auto"
+      >
         Download my CV
       </Button>
     </div>
@@ -82,29 +91,20 @@ import ImageTrail from "../ui/ImageTrail.tsx";
     <div
       class="flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-2 text-lg md:text-xl text-gray-500"
     >
-      <a class="hover:text-[#0048BF]" href="https://x.com/nuopall">Twitter</a>
-      <a class="hover:text-[#0048BF]" href="https://dribbble.com/NaufalAR"
-        >Dribbble</a
-      >
-      <a
-        class="hover:text-[#0048BF]"
-        href="https://github.com/NaufalArdian12"
-        target="_blank">GitHub</a
-      >
-      <a
-        class="hover:text-[#0048BF]"
-        href="https://linkedin.com/in/naufalardianr"
-        target="_blank">LinkedIn</a
-      >
+      <a class="hover:text-[#0048BF] transition-colors" href="https://x.com/nuopall" target="_blank" rel="noopener noreferrer" aria-label="Visit Twitter profile">Twitter</a>
+      <a class="hover:text-[#0048BF] transition-colors" href="https://dribbble.com/NaufalAR" target="_blank" rel="noopener noreferrer" aria-label="Visit Dribbble profile">Dribbble</a>
+      <a class="hover:text-[#0048BF] transition-colors" href="https://github.com/NaufalArdian12" target="_blank" rel="noopener noreferrer" aria-label="Visit GitHub profile">GitHub</a>
+      <a class="hover:text-[#0048BF] transition-colors" href="https://linkedin.com/in/naufalardianr" target="_blank" rel="noopener noreferrer" aria-label="Visit LinkedIn profile">LinkedIn</a>
     </div>
 
     <div class="flex items-center text-gray-500">
       <a
         href="#about"
         class="flex items-center gap-2 px-4 py-2 rounded-lg border border-black/10 hover:bg-black/5 transition"
+        aria-label="Scroll down to discover more"
       >
         <span>Discover</span>
-        <img src="/icons/CaretDoubleDown.svg" alt="down" class="w-4 h-4" />
+        <img src="/icons/CaretDoubleDown.svg" alt="Scroll down" class="w-4 h-4" />
       </a>
     </div>
   </div>
@@ -141,7 +141,7 @@ import ImageTrail from "../ui/ImageTrail.tsx";
         opacity: [0, 1],
         transform: ["translateY(24px)", "translateY(0)"],
       } as any,
-      { duration: 0.9, easing: "ease-in-out" } as any
+      { duration: 0.9, easing: "ease-in-out" } as any,
     );
   };
 

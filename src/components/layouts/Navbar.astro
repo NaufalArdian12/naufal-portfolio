@@ -15,17 +15,17 @@
       >
 
       <div class="hidden md:flex gap-8 text-gray-600">
-        <a class="hover:text-[#0048BF]" href="#about">About</a>
-        <a class="hover:text-[#0048BF]" href="#project">Project</a>
-        <a class="hover:text-[#0048BF]" href="#experience">Experience</a>
-        <a class="hover:text-[#0048BF]" href="#certifications">Certifications</a>
+        <a class="nav-link hover:text-[#0048BF] transition-colors" href="#about" data-section="about">About</a>
+        <a class="nav-link hover:text-[#0048BF] transition-colors" href="#project" data-section="project">Project</a>
+        <a class="nav-link hover:text-[#0048BF] transition-colors" href="#experience" data-section="experience">Experience</a>
+        <a class="nav-link hover:text-[#0048BF] transition-colors" href="#certifications" data-section="certifications">Certifications</a>
       </div>
     </div>
 
     <div class="flex items-center gap-3">
       <a
         href="mailto:naufalportofolio12@gmail.com"
-        class="underline hover:text-[#0048BF] hidden md:inline-block"
+        class="underline hover:text-[#0048BF] hidden md:inline-block transition-colors"
       >
         naufalportofolio12@gmail.com
       </a>
@@ -79,20 +79,53 @@
     data-open="false"
   >
     <div class="px-6 py-4 flex flex-col gap-3 text-lg">
-      <a class="py-2 hover:text-[#0048BF]" href="#about">About</a>
-      <a class="py-2 hover:text-[#0048BF]" href="#project">Project</a>
-      <a class="py-2 hover:text-[#0048BF]" href="#experience">Experience</a>
-      <a class="py-2 hover:text-[#0048BF]" href="#certifications">Certifications</a>
+      <a class="py-2 hover:text-[#0048BF] transition-colors" href="#about">About</a>
+      <a class="py-2 hover:text-[#0048BF] transition-colors" href="#project">Project</a>
+      <a class="py-2 hover:text-[#0048BF] transition-colors" href="#experience">Experience</a>
+      <a class="py-2 hover:text-[#0048BF] transition-colors" href="#certifications">Certifications</a>
 
       <a
         href="mailto:naufalportofolio12@gmail.com"
-        class="mt-2 underline hover:text-[#0048BF]"
+        class="mt-2 underline hover:text-[#0048BF] transition-colors"
       >
         naufalportofolio12@gmail.com
       </a>
     </div>
   </div>
 </nav>
+
+<!-- Mobile menu backdrop overlay -->
+<div
+  id="mobile-backdrop"
+  class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm
+         opacity-0 pointer-events-none
+         transition-opacity duration-300"
+  aria-hidden="true"
+></div>
+
+<style>
+  .nav-link {
+    position: relative;
+    padding-bottom: 2px;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 0;
+    height: 2px;
+    background: #0048BF;
+    border-radius: 1px;
+    transition: width 0.3s cubic-bezier(.22,1,.36,1);
+  }
+  .nav-link.active {
+    color: #0048BF;
+  }
+  .nav-link.active::after {
+    width: 100%;
+  }
+</style>
 
 <script>
   window.addEventListener("DOMContentLoaded", () => {
@@ -105,6 +138,7 @@
 
     const btn = document.getElementById("nav-toggle") as HTMLButtonElement | null;
     const menu = document.getElementById("mobile-menu") as HTMLElement | null;
+    const backdrop = document.getElementById("mobile-backdrop") as HTMLElement | null;
     const iconOpen = document.getElementById("icon-open") as SVGSVGElement | null;
     const iconClose = document.getElementById("icon-close") as SVGSVGElement | null;
 
@@ -121,6 +155,10 @@
       iconOpen.classList.add("hidden");
       iconClose.classList.remove("hidden");
       document.body.style.overflow = "hidden";
+      if (backdrop) {
+        backdrop.style.opacity = "1";
+        backdrop.style.pointerEvents = "auto";
+      }
     };
 
     const closeMenu = () => {
@@ -131,12 +169,21 @@
       iconOpen.classList.remove("hidden");
       iconClose.classList.add("hidden");
       document.body.style.overflow = "";
+      if (backdrop) {
+        backdrop.style.opacity = "0";
+        backdrop.style.pointerEvents = "none";
+      }
     };
 
     btn.addEventListener("click", () => {
       const isOpen = menu.getAttribute("data-open") === "true";
       isOpen ? closeMenu() : openMenu();
-    });   
+    });
+
+    // Close menu when tapping backdrop
+    if (backdrop) {
+      backdrop.addEventListener("click", closeMenu);
+    }
 
     window.addEventListener("resize", () => {
       if (window.matchMedia("(min-width: 768px)").matches) {
@@ -147,6 +194,33 @@
     menu.querySelectorAll("a").forEach((a) => {
       a.addEventListener("click", closeMenu);
     });
+
+    // Active section highlighting via IntersectionObserver
+    const navLinks = document.querySelectorAll<HTMLAnchorElement>(".nav-link[data-section]");
+    const sections = Array.from(navLinks).map((link) => {
+      const id = link.getAttribute("data-section") || "";
+      return { id, el: document.getElementById(id), link };
+    }).filter((s) => s.el !== null);
+
+    if (sections.length) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const match = sections.find((s) => s.el === entry.target);
+            if (match) {
+              if (entry.isIntersecting) {
+                navLinks.forEach((l) => l.classList.remove("active"));
+                match.link.classList.add("active");
+              }
+            }
+          });
+        },
+        { rootMargin: "-20% 0px -60% 0px" }
+      );
+
+      sections.forEach((s) => {
+        if (s.el) observer.observe(s.el);
+      });
+    }
   });
 </script>
-

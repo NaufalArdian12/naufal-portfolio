@@ -1,12 +1,9 @@
 ---
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
 
 const items = (await getCollection("experiences"))
-  .filter((e: CollectionEntry<"experiences">) => !e.data.draft)
-  .sort(
-    (a: CollectionEntry<"experiences">, b: CollectionEntry<"experiences">) =>
-      (b.data.order ?? 0) - (a.data.order ?? 0)
-  );
+  .filter((e) => !e.data.draft)
+  .sort((a, b) => (b.data.order ?? 0) - (a.data.order ?? 0));
 ---
 
 <section id="experience" class="px-4 md:px-20 py-20 scroll-mt-24 md:scroll-mt-32 max-w-3xl mx-auto">
@@ -16,14 +13,21 @@ const items = (await getCollection("experiences"))
   </div>
 
   <ul class="mt-6 flex flex-col gap-3 md:gap-4 max-w-2xl">
-    {items.map((entry: CollectionEntry<'experiences'>) => (
+    {items.map((entry) => (
       <li
         class="group flex items-center gap-4 rounded-2xl bg-white border border-black/10
                shadow-[0_1px_1px_rgba(0,0,0,.04),0_10px_24px_rgba(0,0,0,.06)]
-               px-4 py-3 md:px-5 md:py-4 transition hover:-translate-y-[2px]"
+               px-4 py-3 md:px-5 md:py-4 transition-all duration-300
+               hover:-translate-y-[2px] hover:shadow-[0_1px_1px_rgba(0,0,0,.04),0_16px_40px_rgba(0,0,0,.10)]"
       >
         <div class={`shrink-0 grid place-items-center rounded-xl w-16 h-16 md:w-24 md:h-24 ${entry.data.logoBg ?? ""} overflow-hidden`}>
-          <img src={entry.data.logo} alt={entry.data.company} class="w-12 h-12 md:w-16 md:h-16" />
+          <img
+            src={entry.data.logo}
+            alt={entry.data.company}
+            class="w-12 h-12 md:w-16 md:h-16"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
 
         <div class="min-w-0">
@@ -44,19 +48,25 @@ const items = (await getCollection("experiences"))
 <script>
   import { animate, inView, stagger } from "motion";
   inView("#experience", (el) => {
-    const pill = el.querySelector("div.inline-flex");
-    const h2 = el.querySelector("h2");
+    const title = el.querySelector("div.italic");
     const cards = el.querySelectorAll("li");
 
-    pill && animate(pill, { opacity:[0,1], transform:["translateY(8px)", "translateY(0)"] } as any, { duration:.6, easing:"ease-out" } as any);
-    h2 && animate(h2, { opacity:[0,1], transform:["translateY(10px)", "translateY(0)"] } as any, { duration:.7, easing:"ease-out", delay:.1 } as any);
+    if (title) {
+      animate(
+        title,
+        { opacity: [0, 1], transform: ["translateY(14px)", "translateY(0)"] } as any,
+        { duration: 1.4, easing: "cubic-bezier(.22,1,.36,1)" } as any,
+      );
+    }
 
     if (cards.length) {
       setTimeout(() => {
-        animate(cards, { opacity:[0,1], transform:["translateY(12px)", "translateY(0)"] } as any,
-          { delay: stagger(.1), duration:.5, easing:"cubic-bezier(.22,1,.36,1)" } as any
+        animate(
+          cards,
+          { opacity: [0, 1], transform: ["translateY(12px)", "translateY(0)"] } as any,
+          { delay: stagger(0.1), duration: 0.5, easing: "cubic-bezier(.22,1,.36,1)" } as any,
         );
-      }, 150);
+      }, 200);
     }
-  });
+  }, { margin: "-10% 0px" });
 </script>

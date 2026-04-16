@@ -1,0 +1,59 @@
+---
+import Button from "../ui/Button.solid.tsx";
+---
+
+<section id="contact" class="px-4 md:px-20 py-20 scroll-mt-24 md:scroll-mt-32 max-w-3xl mx-auto">
+  <div class="rounded-3xl border border-black/10 bg-white
+              shadow-[0_1px_1px_rgba(0,0,0,.04),0_10px_24px_rgba(0,0,0,.06)]
+              p-8 md:p-14 text-center">
+
+    <span class="inline-block text-sm font-medium text-[#0048BF] bg-blue-50
+                 rounded-full px-4 py-1.5 mb-6">
+      Let's Connect
+    </span>
+
+    <h2 class="font-['Instrument_Serif'] font-normal
+               text-[clamp(2rem,5vw,3.5rem)] leading-tight tracking-[-0.02em]">
+      Have a project in mind?
+    </h2>
+
+    <p class="mt-4 text-gray-600 text-base md:text-lg max-w-md mx-auto leading-relaxed">
+      I'm always open to discussing new opportunities, creative ideas,
+      or ways to bring your vision to life.
+    </p>
+
+    <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center items-center">
+      <Button variant="primary" href="mailto:naufalportofolio12@gmail.com" class="w-full sm:w-auto">
+        Get in Touch
+      </Button>
+
+      <Button variant="outline" href="https://linkedin.com/in/naufalardianr" target="_blank" class="w-full sm:w-auto">
+        Connect on LinkedIn
+      </Button>
+    </div>
+
+    <p class="mt-6 text-sm text-gray-400">
+      Or reach me directly at
+      <a href="mailto:naufalportofolio12@gmail.com" class="underline hover:text-[#0048BF] transition-colors">
+        naufalportofolio12@gmail.com
+      </a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { animate, inView } from "motion";
+  inView("#contact", (el) => {
+    const card = el.querySelector("div.rounded-3xl");
+    if (card) {
+      animate(
+        card,
+        {
+          opacity: [0, 1],
+          transform: ["translateY(24px) scale(0.98)", "translateY(0) scale(1)"],
+        } as any,
+        { duration: 0.8, easing: "cubic-bezier(.22,1,.36,1)" } as any,
+      );
+    }
+  }, { margin: "-10% 0px" });
+</script>

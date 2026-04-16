@@ -7,11 +7,16 @@
     "src/types/**/*.d.ts",
     "**/*"
   ],
-  "exclude": ["dist"],
+  "exclude": [
+    "dist"
+  ],
   "compilerOptions": {
     "strict": true,
     "target": "ESNext",
-    "lib": ["ESNext", "DOM"],
+    "lib": [
+      "ESNext",
+      "DOM"
+    ],
     "module": "ESNext",
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
@@ -19,10 +24,14 @@
     "noEmit": true,
     "isolatedModules": true,
     "baseUrl": ".",
-    "ignoreDeprecations": "6.0",
     "paths": {
-      "@/*": ["src/*"],
-      "lib": ["ES2021", "DOM"]
+      "@/*": [
+        "src/*"
+      ],
+      "lib": [
+        "ES2021",
+        "DOM"
+      ]
     }
   }
 }

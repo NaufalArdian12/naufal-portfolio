@@ -1,56 +1,166 @@
 ---
-import { getCollection, type CollectionEntry } from 'astro:content'
+import { getCollection, type CollectionEntry } from "astro:content";
 
-const items = (await getCollection('projects'))
-  .filter((p: CollectionEntry<'projects'>) => !p.data.draft)
+type ProjectEntry = CollectionEntry<"projects">;
+
+const items: ProjectEntry[] = (await getCollection("projects"))
+  .filter((p: ProjectEntry) => !p.data.draft)
   .sort(
-    (a: CollectionEntry<'projects'>, b: CollectionEntry<'projects'>) =>
+    (a: ProjectEntry, b: ProjectEntry) =>
       (b.data.featured ? 1 : 0) - (a.data.featured ? 1 : 0) ||
-      (b.data.order ?? 0) - (a.data.order ?? 0)
-  )
+      (b.data.order ?? 0) - (a.data.order ?? 0),
+  );
 ---
-<section id="project" class="px-4 md:px-20 py-20">
-  <h2 class="text-5xl italic font-normal font-[Instrument_Serif] mb-6">Projects</h2>
+
+<section
+  id="project"
+  class="px-4 md:px-20 py-20 scroll-mt-24 md:scroll-mt-32 max-w-9xl mx-auto"
+>
+  <div
+    class="italic mb-6 self-start font-['Instrument_Serif']
+           text-4xl md:text-5xl"
+  >
+    Projects
+  </div>
 
   <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-    {items.map((entry: CollectionEntry<'projects'>) => (
-      <article class="rounded-2xl p-4 hover:shadow-lg transition bg-white border border-gray-200">
-        {entry.data.cover && (
-          <img
-            src={entry.data.cover}
-            alt={entry.data.title}
-            class="mb-3 aspect-video w-full rounded-lg object-cover"
-          />
-        )}
-        <h3 class="text-lg font-semibold">{entry.data.title}</h3>
-        <p class="mt-1 text-sm text-gray-600">
-          {entry.data.description}
-        </p>
+    {
+      items.map((entry: ProjectEntry) => (
+        <article
+          class="group rounded-2xl p-4 bg-white border border-black/10
+                     shadow-[0_1px_1px_rgba(0,0,0,.04),0_10px_24px_rgba(0,0,0,.06)]
+                     transition-all duration-300
+                     hover:-translate-y-[2px] hover:shadow-[0_1px_1px_rgba(0,0,0,.04),0_16px_40px_rgba(0,0,0,.10)]"
+        >
+          {entry.data.cover && (
+            <img
+              src={entry.data.cover}
+              alt={entry.data.title}
+              class="mb-3 aspect-video w-full rounded-lg object-cover"
+              loading="lazy"
+              decoding="async"
+              width="600"
+              height="338"
+            />
+          )}
+          <h3 class="text-xl font-semibold font-['Instrument_Serif']">
+            {entry.data.title}
+          </h3>
+          <p class="mt-1 text-sm text-gray-600 line-clamp-2">
+            {entry.data.description}
+          </p>
 
-        <div class="mt-3 flex flex-wrap gap-2">
-          {entry.data.tags?.map((t: string) => (
-            <span class="text-sm rounded-full border px-2 py-1 hover:bg-[#0048BF] hover:text-white">{t}</span>
-          ))}
-        </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {entry.data.tags?.map((t: string) => (
+              <span
+                class="text-xs rounded-full border border-black/10 px-2.5 py-1
+                         transition-colors duration-200
+                         hover:bg-[#0048BF] hover:text-white hover:border-[#0048BF]"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
 
-        <div class="mt-4 flex gap-3">
-          {entry.data.demoUrl && (
-            <a class="text-sm underline" href={entry.data.demoUrl} target="_blank" rel="noopener">
-              Live
-            </a>
-          )}
-          {entry.data.repoUrl && (
-            <a class="text-sm underline" href={entry.data.repoUrl} target="_blank" rel="noopener">
-              Repo
-            </a>
-          )}
-          {entry.data.figmaUrl && (
-            <a class="text-sm underline" href={entry.data.figmaUrl} target="_blank" rel="noopener">
-              Figma
-            </a>
-          )}
-        </div>
-      </article>
-    ))}
+          <div class="mt-4 flex gap-3">
+            {entry.data.demoUrl && (
+              <a
+                class="inline-flex items-center gap-1.5 text-sm font-medium text-[#0048BF]
+                     hover:underline transition-colors"
+                href={entry.data.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                  />
+                </svg>
+                Live
+              </a>
+            )}
+            {entry.data.repoUrl && (
+              <a
+                class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600
+                     hover:text-[#0048BF] transition-colors"
+                href={entry.data.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                </svg>
+                Repo
+              </a>
+            )}
+            {entry.data.figmaUrl && (
+              <a
+                class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600
+                     hover:text-[#0048BF] transition-colors"
+                href={entry.data.figmaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zM8.148 24c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.588 4.539zm-.001-7.509H7.69a3.026 3.026 0 00-3.019 3.019c0 1.665 1.365 3.019 3.019 3.019 1.665 0 3.068-1.376 3.068-3.068v-2.97h-.611zM8.148 15.981c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.981H8.148zm0-7.51H7.69a3.026 3.026 0 00-3.019 3.019c0 1.665 1.355 3.019 3.019 3.019h3.117V8.47h-.659zM8.148 8.981c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981H8.148zm0-7.51H7.69a3.026 3.026 0 00-3.019 3.019c0 1.665 1.355 3.019 3.019 3.019h3.117V1.471h-.659zM15.852 15.981h-4.588v-8.981h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zm-3.117-7.51v6.039h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117z" />
+                </svg>
+                Figma
+              </a>
+            )}
+          </div>
+        </article>
+      ))
+    }
   </div>
 </section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+  inView(
+    "#project",
+    (el) => {
+      const title = el.querySelector("div.italic");
+      const cards = el.querySelectorAll("article");
+
+      if (title) {
+        animate(
+          title,
+          {
+            opacity: [0, 1],
+            transform: ["translateY(14px)", "translateY(0)"],
+          } as any,
+          { duration: 1.4, easing: "cubic-bezier(.22,1,.36,1)" } as any,
+        );
+      }
+
+      if (cards.length) {
+        setTimeout(() => {
+          animate(
+            cards,
+            {
+              opacity: [0, 1],
+              transform: [
+                "translateY(18px) scale(0.97)",
+                "translateY(0) scale(1)",
+              ],
+            } as any,
+            {
+              delay: stagger(0.1),
+              duration: 0.6,
+              easing: "cubic-bezier(.22,1,.36,1)",
+            } as any,
+          );
+        }, 200);
+      }
+    },
+    { margin: "-10% 0px" },
+  );
+</script>
