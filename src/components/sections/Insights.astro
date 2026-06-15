@@ -1,0 +1,109 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+
+type InsightEntry = CollectionEntry<"insights">;
+
+const items: InsightEntry[] = (await getCollection("insights"))
+  .filter((i: InsightEntry) => !i.data.draft)
+  .sort((a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf());
+---
+
+<section
+  id="insights"
+  class="px-4 md:px-20 py-20 scroll-mt-24 md:scroll-mt-32 max-w-9xl mx-auto bg-[#fafafa] md:rounded-[3rem] my-10 border border-black/5"
+>
+  <div class="flex justify-between items-end mb-10">
+    <div
+      class="italic font-['Instrument_Serif'] text-4xl md:text-5xl"
+    >
+      Insights & Journal
+    </div>
+  </div>
+
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      items.map((entry: InsightEntry) => (
+        <a
+          href={`/insights/${entry.slug}`}
+          class="group rounded-2xl p-6 bg-white border border-black/5
+                     shadow-[0_1px_2px_rgba(0,0,0,.04),0_8px_16px_rgba(0,0,0,.03)]
+                     transition-all duration-300 flex flex-col justify-between
+                     hover:-translate-y-[2px] hover:shadow-[0_1px_2px_rgba(0,0,0,.04),0_12px_24px_rgba(0,0,0,.06)] cursor-pointer"
+        >
+          <div>
+            <div class="text-xs text-gray-500 mb-3 tracking-wide uppercase font-medium">{entry.data.pubDate}</div>
+            <h3 class="text-2xl font-semibold font-['Instrument_Serif'] leading-tight mb-3 group-hover:text-[#0048BF] transition-colors">
+              {entry.data.title}
+            </h3>
+            <p class="mt-1 text-sm text-gray-600 line-clamp-3 leading-relaxed">
+              {entry.data.description}
+            </p>
+          </div>
+
+          <div class="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[#0048BF] transition-colors w-fit group-hover:gap-2">
+            Read Case Study
+            <svg class="w-4 h-4 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+  
+
+</section>
+
+<script>
+  import { animate, inView, stagger } from "motion";
+  inView(
+    "#insights",
+    (el) => {
+      const title = el.querySelector("div.italic");
+      const link = el.querySelector("a");
+      const cards = el.querySelectorAll("article");
+
+      if (title) {
+        animate(
+          title,
+          {
+            opacity: [0, 1],
+            transform: ["translateY(14px)", "translateY(0)"],
+          } as any,
+          { duration: 1.4, easing: "cubic-bezier(.22,1,.36,1)" } as any,
+        );
+      }
+      
+      if (link) {
+         animate(
+          link,
+          {
+            opacity: [0, 1],
+          } as any,
+          { duration: 1.4, delay: 0.2, easing: "cubic-bezier(.22,1,.36,1)" } as any,
+        );
+      }
+
+      if (cards.length) {
+        setTimeout(() => {
+          animate(
+            cards,
+            {
+              opacity: [0, 1],
+              transform: [
+                "translateY(18px) scale(0.97)",
+                "translateY(0) scale(1)",
+              ],
+            } as any,
+            {
+              delay: stagger(0.1),
+              duration: 0.6,
+              easing: "cubic-bezier(.22,1,.36,1)",
+            } as any,
+          );
+        }, 200);
+      }
+    },
+    { margin: "-10% 0px" },
+  );
+</script>
