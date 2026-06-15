@@ -49,4 +49,17 @@ const certifications = defineCollection({
   }),
 });
 
-export const collections = { projects, experiences, certifications };
+const insights = defineCollection({
+  type: 'content',
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    pubDate: z.string(),
+    image: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+    role: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { projects, experiences, certifications, insights };

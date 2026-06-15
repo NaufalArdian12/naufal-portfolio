@@ -1,0 +1,119 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../components/layouts/BaseLayout.astro';
+import ReadingProgress from '../../components/mdx/ReadingProgress.solid';
+
+export async function getStaticPaths() {
+  const insights = await getCollection('insights');
+  return insights.map(insight => ({
+    params: { slug: insight.slug },
+    props: { insight },
+  }));
+}
+
+const { insight } = Astro.props;
+const { Content } = await render(insight);
+
+const allInsights = await getCollection('insights');
+const recommendedInsights = allInsights
+  .filter(i => i.slug !== insight.slug && !i.data.draft)
+  .sort((a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf())
+  .slice(0, 2);
+---
+
+<BaseLayout title={insight.data.title}>
+  <ReadingProgress client:load />
+  
+  <article class="prose max-w-none w-full max-w-5xl mx-auto pt-32 md:pt-40 pb-20 px-4 md:px-20 md:prose-lg lg:prose-xl font-serif text-gray-800" id="insight-article">
+    <header class="mb-16">
+      <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-6 font-sans text-black">{insight.data.title}</h1>
+      <p class="text-xl opacity-70 mb-8 font-sans leading-relaxed">{insight.data.description}</p>
+      <div class="text-sm opacity-60 font-sans flex items-center gap-2">
+        <span class="font-semibold">Role: {insight.data.role}</span> &bull; 
+        <span>{insight.data.pubDate}</span>
+      </div>
+    </header>
+    
+    <div class="content-body">
+      <Content /> 
+    </div>
+  </article>
+
+  {recommendedInsights.length > 0 && (
+    <div class="max-w-9xl mx-auto px-4 md:px-20 mt-20 mb-32 border-t border-black/10 pt-16">
+      <h2 class="text-3xl font-bold font-['Instrument_Serif'] mb-8">Read Next</h2>
+      <div class="grid gap-6 sm:grid-cols-2">
+        {recommendedInsights.map((entry) => (
+          <a href={`/insights/${entry.slug}`} class="block group">
+            <article class="p-6 rounded-2xl bg-gray-50 hover:bg-gray-100 transition-colors border border-gray-100 h-full flex flex-col">
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">{entry.data.role}</span>
+              <h3 class="text-2xl font-bold font-sans mb-3 group-hover:text-blue-600 transition-colors">{entry.data.title}</h3>
+              <p class="text-gray-600 text-xl line-clamp-2 mt-auto">{entry.data.description}</p>
+            </article>
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+
+</BaseLayout>
+
+<style is:global>
+  /* 
+   * PENGATURAN UKURAN TEKS UNTUK KONTEN ARTIKEL 
+   * Anda bisa mengubah ukuran (font-size) dan jarak (margin) di sini!
+   */
+
+  /* Pengaturan untuk Paragraf biasa */
+  .content-body p {
+    font-size: 1.125rem !important; /* Ukuran teks paragraf (18px) */
+    line-height: 1.8 !important;    /* Jarak antar baris */
+    color: #4b5563 !important;      /* Warna teks paragraf */
+    margin-bottom: 1.5rem !important;
+  }
+
+  /* Pengaturan untuk Judul (Sub Bab seperti ## 01...) */
+  .content-body h2 {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+    font-size: 2rem !important;     /* Ukuran teks Sub Bab (32px) */
+    font-weight: 800 !important;    /* Ketebalan huruf (extrabold) */
+    color: #000000 !important;      /* Warna hitam pekat */
+    margin-top: 4rem !important;    /* Jarak atas */
+    margin-bottom: 1.5rem !important; /* Jarak bawah */
+    letter-spacing: -0.025em !important;
+  }
+
+  /* Pengaturan untuk Judul lebih kecil (### Sub Bab) */
+  .content-body h3 {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+    font-size: 1.5rem !important;   /* Ukuran teks (24px) */
+    font-weight: 700 !important;    /* Ketebalan huruf (bold) */
+    color: #000000 !important;
+    margin-top: 3rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  /* Responsif untuk Layar Besar (Laptop/PC) */
+  @media (min-width: 768px) {
+    .content-body p {
+      font-size: 1.25rem !important; /* Paragraf di laptop (20px) */
+    }
+    .content-body h2 {
+      font-size: 2.5rem !important;  /* Sub Bab di laptop (40px) */
+    }
+    .content-body h3 {
+      font-size: 1.875rem !important; /* Sub Bab kecil di laptop (30px) */
+    }
+  }
+
+  /* Efek Stabilo (Marker) untuk teks penting menggunakan tag <mark> */
+  .content-body mark {
+    background-color: #fef08a !important; /* Kuning stabilo yang elegan (Tailwind yellow-200) */
+    color: inherit !important;
+    padding: 0.1em 0.3em !important;
+    border-radius: 0.25rem !important;
+    font-weight: 600 !important;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+</style>

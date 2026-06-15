@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../components/layouts/BaseLayout.astro';
+
+const insights = await getCollection('insights');
+insights.sort((a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf());
+---
+
+<BaseLayout title="Insights & Journal">
+  <section class="px-4 md:px-20 py-20 max-w-9xl mx-auto">
+    <header class="mb-16 max-w-4xl">
+      <h1 class="text-5xl md:text-7xl font-bold tracking-tight mb-6 font-['Instrument_Serif'] italic">Insights & Journal</h1>
+      <p class="text-xl text-gray-600">Thoughts on design, engineering, and the human side of technology.</p>
+    </header>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {insights.map((insight) => (
+        <article
+          class="group rounded-2xl p-6 md:p-8 bg-white border border-black/5
+                     shadow-[0_1px_2px_rgba(0,0,0,.04),0_8px_16px_rgba(0,0,0,.03)]
+                     transition-all duration-300 flex flex-col justify-between
+                     hover:-translate-y-[2px] hover:shadow-[0_1px_2px_rgba(0,0,0,.04),0_12px_24px_rgba(0,0,0,.06)]"
+        >
+          <div>
+            <div class="text-xs text-gray-500 mb-3 tracking-wide uppercase font-medium">{insight.data.pubDate}</div>
+            <h3 class="text-2xl md:text-3xl font-semibold font-['Instrument_Serif'] leading-tight mb-3">
+              {insight.data.title}
+            </h3>
+            <p class="mt-1 text-sm text-gray-600 line-clamp-3 leading-relaxed">
+              {insight.data.description}
+            </p>
+          </div>
+
+          <a href={`/insights/${insight.slug}`} class="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[#0048BF] hover:underline transition-colors w-fit group-hover:gap-2">
+            Read Case Study
+            <svg class="w-4 h-4 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

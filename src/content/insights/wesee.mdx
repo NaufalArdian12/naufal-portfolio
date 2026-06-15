@@ -1,0 +1,81 @@
+---
+title: "WeSee: Limitless Independent Navigation"
+description: "Bridging visual limitations in public spaces through a blend of AI and volunteer empathy."
+pubDate: "2026-06-13"
+image: "/images/wesee.png"
+tags: ["Accessibility", "Artificial Intelligence", "Empathy", "IoT"]
+role: "UI/UX Designer & Researcher"
+---
+import ProblemSolution from '../../components/mdx/ProblemSolution.astro';
+import Accordion from '../../components/mdx/Accordion.astro';
+import InteractiveQuote from '../../components/mdx/InteractiveQuote.astro';
+import InteractiveTabs from '../../components/mdx/InteractiveTabs.solid';
+import StarSummary from '../../components/mdx/StarSummary.solid';
+import Slideshow from '../../components/mdx/Slideshow.solid';
+
+### Pitch Deck
+<Slideshow 
+  client:load 
+  images={[
+    '/images/wesee-slides/slide-1.jpg',
+    '/images/wesee-slides/slide-2.jpg',
+    '/images/wesee-slides/slide-3.jpg',
+    '/images/wesee-slides/slide-4.jpg',
+    '/images/wesee-slides/slide-5.jpg',
+    '/images/wesee-slides/slide-6.jpg',
+    '/images/wesee-slides/slide-7.jpg',
+    '/images/wesee-slides/slide-8.jpg',
+    '/images/wesee-slides/slide-9.jpg',
+    '/images/wesee-slides/slide-10.jpg',
+  ]} 
+/>
+
+
+### Case Study Summary
+<StarSummary client:load 
+  situation="A visually impaired couple often faced physical dangers due to poor road infrastructure while working as traveling merchants."
+  task="We were challenged to design a safe navigation system based on smartphone cameras that could guide them from point A to point B."
+  action="Realizing that object detection AI is not 100% perfect and its biases could be fatal, we designed a Hybrid Solution. If the AI hesitates, users can trigger an emergency call to human volunteers armed with real-time mapping and obstacle visuals."
+  result="This innovative concept combining automation and human-in-the-loop won validation in a UI/UX competition, laying a strong foundation for future IoT device integration."
+/>
+
+## 01. The Human Context
+It all started with an observation in the field. We met an extraordinary couple working as traveling merchants. Their dynamic is unique: one has low-vision, while their partner is totally blind. Behind their persistent spirit, there is a bitter reality. They frequently face real dangers on the road. <mark>Inadequate infrastructure, unfriendly sidewalks, and incidents of being grazed by motorized vehicles</mark> became a daily routine threatening their physical safety. Their story became the catalyst for our team.
+
+<ProblemSolution 
+  problem="Unfriendly road infrastructure often endangers the physical independence of the visually impaired, while current assistant technologies remain too expensive or inaccessible."
+  solution="Providing precise navigation using the smartphone cameras they already own as an additional 'eye' to guide them safely from point A to point B."
+/>
+
+## 02. Engineering with Empathy
+The initial idea was straightforward: create an AI-powered virtual assistant capable of identifying obstacles, potholes, and recognizing currency denominations. However, this is where our biggest debate lay. As engineers, it's very easy to be swayed by technological sophistication. But we had to be honest. <mark>Current computer vision algorithms still have a margin of error.</mark> 
+
+<Accordion title="Why We Don't Trust AI 100%">
+In the context of road navigation for the visually impaired, AI bias is not just a bug—it can be fatal. Pure automation systems are not mature enough to handle highly dynamic and life-threatening traffic edge-cases.
+</Accordion>
+
+<InteractiveTabs client:load tabs={[
+  {
+    id: 'ai',
+    title: 'Phase 1: AI Analysis',
+    content: 'The system uses the smartphone camera to perform real-time computer vision processing. The algorithm detects objects, estimates distances, and reads out obstacles ahead.'
+  },
+  {
+    id: 'fallback',
+    title: 'Phase 2: Fallback System',
+    content: 'If the AI detects an anomaly or its confidence score drops drastically, the system will not guess. It immediately offers a switch to manual mode.'
+  },
+  {
+    id: 'human',
+    title: 'Phase 3: Volunteer Intervention',
+    content: 'The user is connected via video call with a human volunteer. This volunteer is equipped with a web dashboard displaying the user\'s camera feed alongside real-time map integration for high-precision navigation.'
+  }
+]} />
+
+## 03. Reflection & Future Iteration
+
+<InteractiveQuote author="Naufal Ardian">
+True innovation is born not from computational sophistication, but when technology knows when to step back and let human empathy take over.
+</InteractiveQuote>
+
+WeSee is not just an interface; it's a lesson on the limits of technology. Our greatest validation wasn't winning the UI/UX competition, but realizing that the best solution is often not the most computationally advanced, but the most humanizing. As an innovator, this project taught me that edge cases in accessibility are core features. Moving forward, we see WeSee evolving. The limitation of smartphone cameras requiring active hands will be solved through IoT integration, such as smart sensory canes or wearables.
