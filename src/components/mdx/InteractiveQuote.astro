@@ -1,0 +1,16 @@
+---
+interface Props {
+  author?: string;
+}
+const { author } = Astro.props;
+---
+<blockquote class="not-prose relative my-12 p-8 md:p-12 text-2xl md:text-3xl font-['Instrument_Serif'] italic leading-relaxed text-center rounded-3xl bg-gradient-to-br from-gray-50 to-white border border-black/5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] before:content-['\201C'] before:absolute before:top-4 before:left-6 before:text-6xl before:text-[#0048BF]/20 before:font-sans hover:-translate-y-1 transition-transform duration-300">
+  <div class="relative z-10 text-gray-800">
+    <slot />
+  </div>
+  {author && (
+    <footer class="mt-6 text-sm font-sans font-medium text-gray-500 uppercase tracking-widest not-italic">
+      — {author}
+    </footer>
+  )}
+</blockquote>

@@ -1,0 +1,19 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+<details class="not-prose group my-6 rounded-xl border border-black/10 bg-white shadow-sm overflow-hidden [&_summary::-webkit-details-marker]:hidden transition-all duration-300">
+  <summary class="flex cursor-pointer items-center justify-between p-5 font-medium hover:bg-gray-50 transition-colors font-sans">
+    <span class="text-lg font-semibold text-gray-900">{title}</span>
+    <span class="transition duration-300 group-open:-rotate-180 text-[#0048BF]">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+      </svg>
+    </span>
+  </summary>
+  <div class="border-t border-black/10 p-6 text-gray-700 bg-gray-50/50 prose prose-slate max-w-none font-sans prose-p:mt-0 prose-p:mb-4 last:prose-p:mb-0">
+    <slot />
+  </div>
+</details>

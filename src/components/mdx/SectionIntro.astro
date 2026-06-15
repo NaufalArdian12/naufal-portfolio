@@ -1,0 +1,20 @@
+---
+export interface Props {
+  step?: string;
+  title: string;
+}
+
+const { step, title } = Astro.props;
+---
+
+<div class="not-prose max-w-[680px] mx-auto mt-32 mb-12 text-left relative">
+  {step && (
+    <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-blue-50 text-blue-600 font-bold text-xl mb-6 ring-4 ring-white shadow-sm">
+      {step}
+    </div>
+  )}
+  <h2 class="text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 leading-tight">
+    {title}
+  </h2>
+  <div class="w-24 h-1 bg-gradient-to-r from-blue-600 to-cyan-400 mt-8 rounded-full"></div>
+</div>
