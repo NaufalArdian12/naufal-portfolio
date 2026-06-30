@@ -4,18 +4,59 @@ import BaseLayout from '../../components/layouts/BaseLayout.astro';
 
 const insights = await getCollection('insights');
 insights.sort((a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf());
+
+const seoKeywords = [
+  "Naufal Ardian insights",
+  "software engineering case studies",
+  "UI UX case studies",
+  "accessibility design articles",
+  "AI product design insights",
+  "full stack developer journal",
+];
+
+const articleCollectionSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Insights & Journal | Naufal Ardian",
+  url: "https://noopal.my.id/insights/",
+  description:
+    "Insights, case studies, and engineering notes from Naufal Ardian on software, design, accessibility, AI product thinking, and collaborative work.",
+  mainEntity: {
+    "@type": "ItemList",
+    itemListElement: insights.map((insight, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: `https://noopal.my.id/insights/${insight.slug}/`,
+      name: insight.data.seoTitle ?? insight.data.title,
+      description: insight.data.seoDescription ?? insight.data.description,
+    })),
+  },
+};
 ---
 
 <BaseLayout
   title="Insights & Journal | Naufal Ardian"
   description="Insights, case studies, and engineering notes from Naufal Ardian on software, design, product thinking, and collaborative work."
   path="/insights/"
+  keywords={seoKeywords}
+  structuredData={articleCollectionSchema}
 >
   <section class="px-4 md:px-20 py-20 max-w-9xl mx-auto">
     <header class="mb-16 max-w-4xl">
       <h1 class="text-5xl md:text-7xl font-bold tracking-tight mb-6 font-['Instrument_Serif'] italic">Insights & Journal</h1>
-      <p class="text-xl text-gray-600">Thoughts on design, engineering, and the human side of technology.</p>
+      <p class="text-xl text-gray-600">
+        Case studies and reflections on software engineering, accessibility,
+        product design, AI, and collaborative work by Naufal Ardian.
+      </p>
     </header>
+
+    <div class="mb-10 flex flex-wrap gap-2">
+      {["Software Engineering", "Accessibility", "AI", "UI/UX", "Product Thinking"].map((topic) => (
+        <span class="rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-medium text-gray-600">
+          {topic}
+        </span>
+      ))}
+    </div>
 
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {insights.map((insight) => (
@@ -31,11 +72,20 @@ insights.sort((a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pub
               {insight.data.title}
             </h3>
             <p class="mt-1 text-sm text-gray-600 line-clamp-3 leading-relaxed">
-              {insight.data.description}
+              {insight.data.seoDescription ?? insight.data.description}
             </p>
+            {insight.data.tags.length > 0 && (
+              <div class="mt-4 flex flex-wrap gap-2">
+                {insight.data.tags.slice(0, 3).map((tag) => (
+                  <span class="rounded-full border border-black/10 px-2.5 py-1 text-[11px] font-medium text-gray-500">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
-          <a href={`/insights/${insight.slug}`} class="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[#0048BF] hover:underline transition-colors w-fit group-hover:gap-2">
+          <a href={`/insights/${insight.slug}/`} class="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-[#0048BF] hover:underline transition-colors w-fit group-hover:gap-2">
             Read Case Study
             <svg class="w-4 h-4 transition-all" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />

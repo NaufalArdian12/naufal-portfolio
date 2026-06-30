@@ -54,10 +54,20 @@ const insights = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    seoTitle: z.string().optional(),
+    seoDescription: z.string().optional(),
+    seoKeywords: z.array(z.string()).default([]),
     pubDate: z.string(),
     image: z.string().optional(),
     tags: z.array(z.string()).default([]),
     role: z.string().optional(),
+    faq: z.array(
+      z.object({
+        question: z.string(),
+        answer: z.string(),
+      }),
+    ).default([]),
+    relatedSlugs: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),
 });

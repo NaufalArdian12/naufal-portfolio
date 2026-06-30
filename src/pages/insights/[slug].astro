@@ -12,17 +12,80 @@ export async function getStaticPaths() {
 }
 
 const { insight } = Astro.props;
-const { Content } = await render(insight);
-const pageTitle = `${insight.data.title} | Naufal Ardian`;
-const pageDescription = insight.data.description;
+const { Content, headings = [] } = await render(insight);
+const pageTitle = insight.data.seoTitle ?? `${insight.data.title} | Naufal Ardian`;
+const pageDescription = insight.data.seoDescription ?? insight.data.description;
 const pagePath = `/insights/${insight.slug}/`;
 const pageImage = insight.data.image ?? "/images/nopals.png";
+const canonicalUrl = new URL(pagePath, Astro.site ?? new URL("https://noopal.my.id")).toString();
+const publishedTime = new Date(insight.data.pubDate).toISOString();
+
+const cleanBodyText = insight.body
+  .replace(/^import\s.+$/gm, "")
+  .replace(/<[^>]+>/g, " ")
+  .replace(/\[[^\]]+\]\([^)]+\)/g, " ")
+  .replace(/[#*_`>-]/g, " ")
+  .replace(/\s+/g, " ")
+  .trim();
+const wordCount = cleanBodyText ? cleanBodyText.split(" ").length : 0;
+const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
+const showTableOfContents = wordCount > 1000 && headings.length > 0;
 
 const allInsights = await getCollection('insights');
-const recommendedInsights = allInsights
-  .filter(i => i.slug !== insight.slug && !i.data.draft)
-  .sort((a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf())
+const relatedPool = allInsights.filter(i => i.slug !== insight.slug && !i.data.draft);
+const explicitRelated = insight.data.relatedSlugs
+  .map((slug) => relatedPool.find((entry) => entry.slug === slug))
+  .filter(Boolean);
+const fallbackRelated = relatedPool
+  .filter((entry) => !insight.data.relatedSlugs.includes(entry.slug))
+  .sort((a, b) => {
+    const scoreA = entryTagScore(a.data.tags, insight.data.tags);
+    const scoreB = entryTagScore(b.data.tags, insight.data.tags);
+    return scoreB - scoreA || new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf();
+  })
   .slice(0, 2);
+const recommendedInsights = [...explicitRelated, ...fallbackRelated].slice(0, 2);
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: pageTitle,
+  description: pageDescription,
+  image: [new URL(pageImage, Astro.site ?? new URL("https://noopal.my.id")).toString()],
+  datePublished: publishedTime,
+  mainEntityOfPage: canonicalUrl,
+  author: {
+    "@type": "Person",
+    name: "Naufal Ardian",
+    url: "https://noopal.my.id",
+  },
+  publisher: {
+    "@type": "Person",
+    name: "Naufal Ardian",
+    url: "https://noopal.my.id",
+  },
+  keywords: insight.data.seoKeywords,
+  articleSection: insight.data.tags,
+};
+
+const faqSchema = insight.data.faq.length
+  ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: insight.data.faq.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    }
+  : null;
+
+function entryTagScore(entryTags: string[], currentTags: string[]) {
+  return entryTags.filter((tag) => currentTags.includes(tag)).length;
+}
 ---
 
 <BaseLayout
@@ -31,6 +94,10 @@ const recommendedInsights = allInsights
   path={pagePath}
   image={pageImage}
   type="article"
+  keywords={insight.data.seoKeywords}
+  publishedTime={publishedTime}
+  tags={insight.data.tags}
+  structuredData={[articleSchema, faqSchema]}
 >
   <ReadingProgress client:load />
   
@@ -38,23 +105,90 @@ const recommendedInsights = allInsights
     <header class="mb-16">
       <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-6 font-sans text-black">{insight.data.title}</h1>
       <p class="text-xl opacity-70 mb-8 font-sans leading-relaxed">{insight.data.description}</p>
-      <div class="text-sm opacity-60 font-sans flex items-center gap-2">
+      <div class="text-sm opacity-60 font-sans flex flex-wrap items-center gap-2">
         <span class="font-semibold">Role: {insight.data.role}</span> &bull; 
         <span>{insight.data.pubDate}</span>
+        <span>&bull;</span>
+        <span>{readingTimeMinutes} min read</span>
       </div>
+      {insight.data.seoKeywords.length > 0 && (
+        <div class="mt-6 flex flex-wrap gap-2">
+          {insight.data.seoKeywords.map((keyword) => (
+            <span class="rounded-full border border-black/10 px-3 py-1 text-xs font-medium text-gray-600">
+              {keyword}
+            </span>
+          ))}
+        </div>
+      )}
     </header>
+
+    {showTableOfContents && (
+      <aside class="mb-12 rounded-2xl border border-black/10 bg-gray-50 px-6 py-5 not-prose">
+        <h2 class="text-lg font-semibold text-black">Table of Contents</h2>
+        <ol class="mt-4 space-y-2 text-sm text-gray-700">
+          {headings
+            .filter((heading) => heading.depth <= 3)
+            .map((heading) => (
+              <li class:list={{ "ml-4": heading.depth === 3 }}>
+                <a href={`#${heading.slug}`} class="hover:text-[#0048BF] transition-colors">
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+        </ol>
+      </aside>
+    )}
     
     <div class="content-body">
       <Content /> 
     </div>
+
+    {recommendedInsights.length > 0 && (
+      <div class="not-prose mt-14 rounded-2xl border border-black/10 bg-white px-6 py-5">
+        <h2 class="text-2xl font-bold font-['Instrument_Serif'] text-black">Continue Exploring</h2>
+        <p class="mt-3 text-sm leading-relaxed text-gray-600">
+          Related insights:
+          {" "}
+          {recommendedInsights.map((entry, index) => (
+            <>
+              <a href={`/insights/${entry.slug}/`} class="font-medium text-[#0048BF] hover:underline">
+                {entry.data.title}
+              </a>
+              {index < recommendedInsights.length - 1 ? ", " : "."}
+            </>
+          ))}
+        </p>
+      </div>
+    )}
+
+    {insight.data.faq.length > 0 && (
+      <section class="not-prose mt-14" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" class="text-3xl font-bold font-['Instrument_Serif'] text-black">
+          FAQ
+        </h2>
+        <div class="mt-6 space-y-4">
+          {insight.data.faq.map((item) => (
+            <details class="rounded-2xl border border-black/10 bg-white px-5 py-4">
+              <summary class="cursor-pointer list-none text-base font-semibold text-black">
+                {item.question}
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-gray-600">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
   </article>
 
   {recommendedInsights.length > 0 && (
     <div class="max-w-9xl mx-auto px-4 md:px-20 mt-20 mb-32 border-t border-black/10 pt-16">
-      <h2 class="text-3xl font-bold font-['Instrument_Serif'] mb-8">Read Next</h2>
+      <h2 class="text-3xl font-bold font-['Instrument_Serif'] mb-2">Related Articles</h2>
+      <p class="mb-8 text-sm text-gray-600">
+        More insight articles connected to this topic and workflow.
+      </p>
       <div class="grid gap-6 sm:grid-cols-2">
         {recommendedInsights.map((entry) => (
-          <a href={`/insights/${entry.slug}`} class="block group">
+          <a href={`/insights/${entry.slug}/`} class="block group">
             <article class="p-6 rounded-2xl bg-gray-50 hover:bg-gray-100 transition-colors border border-gray-100 h-full flex flex-col">
               <span class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">{entry.data.role}</span>
               <h3 class="text-2xl font-bold font-sans mb-3 group-hover:text-blue-600 transition-colors">{entry.data.title}</h3>

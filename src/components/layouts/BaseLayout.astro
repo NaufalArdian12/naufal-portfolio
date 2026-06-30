@@ -10,6 +10,9 @@ const {
   path = Astro.url.pathname,
   image = "/images/nopals.png",
   type = "website",
+  keywords = [],
+  publishedTime,
+  tags = [],
   noindex = false,
   structuredData = [],
 } = Astro.props;
@@ -19,6 +22,7 @@ const normalizedPath = path.startsWith("/") ? path : `/${path}`;
 const canonicalUrl = new URL(normalizedPath, site).toString();
 const socialImageUrl = new URL(image, site).toString();
 const robotsContent = noindex ? "noindex, nofollow" : "index, follow";
+const keywordContent = Array.isArray(keywords) ? keywords.join(", ") : keywords;
 const schemaList = Array.isArray(structuredData)
   ? structuredData.filter(Boolean)
   : structuredData
@@ -38,6 +42,7 @@ const schemaList = Array.isArray(structuredData)
     <link rel="manifest" href="/favicon_io/site.webmanifest" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {keywordContent && <meta name="keywords" content={keywordContent} />}
     <meta name="author" content="Naufal Ardian" />
     <meta name="robots" content={robotsContent} />
     <link rel="canonical" href={canonicalUrl} />
@@ -48,6 +53,12 @@ const schemaList = Array.isArray(structuredData)
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={socialImageUrl} />
     <meta property="og:image:alt" content={title} />
+    {type === "article" && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
+    {type === "article" && tags.map((tag) => (
+      <meta property="article:tag" content={tag} />
+    ))}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
