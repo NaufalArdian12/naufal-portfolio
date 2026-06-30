@@ -7,9 +7,30 @@ import Insights from "../components/sections/Insights.astro";
 import Certifications from "../components/sections/Certifications.astro";
 import Experience from "../components/sections/Experience.astro";
 import Contact from "../components/sections/Contact.astro";
+
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Naufal Ardian",
+  url: "https://noopal.my.id",
+  image: "https://noopal.my.id/images/nopals.png",
+  jobTitle: "Full Stack Developer",
+  sameAs: [
+    "https://github.com/NaufalArdian12",
+    "https://linkedin.com/in/naufalardianr",
+    "https://www.instagram.com/nopaallll___/",
+    "https://x.com/nuopall",
+    "https://dribbble.com/NaufalAR",
+  ],
+};
 ---
 
-<BaseLayout>
+<BaseLayout
+  title="Naufal Ardian | Full Stack Developer"
+  description="Portfolio of Naufal Ardian, Full Stack Developer specializing in Next.js, Astro, Flutter, Laravel, PostgreSQL, UI/UX, and modern web technologies."
+  path="/"
+  structuredData={personSchema}
+>
   <Hero />
   <About />
   <Insights />

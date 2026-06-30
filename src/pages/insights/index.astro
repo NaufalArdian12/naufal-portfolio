@@ -6,7 +6,11 @@ const insights = await getCollection('insights');
 insights.sort((a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf());
 ---
 
-<BaseLayout title="Insights & Journal">
+<BaseLayout
+  title="Insights & Journal | Naufal Ardian"
+  description="Insights, case studies, and engineering notes from Naufal Ardian on software, design, product thinking, and collaborative work."
+  path="/insights/"
+>
   <section class="px-4 md:px-20 py-20 max-w-9xl mx-auto">
     <header class="mb-16 max-w-4xl">
       <h1 class="text-5xl md:text-7xl font-bold tracking-tight mb-6 font-['Instrument_Serif'] italic">Insights & Journal</h1>

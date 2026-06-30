@@ -2,6 +2,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 
 type ProjectEntry = CollectionEntry<"projects">;
+const { pageHeading = false } = Astro.props;
 
 const items: ProjectEntry[] = (await getCollection("projects"))
   .filter((p: ProjectEntry) => !p.data.draft)
@@ -16,12 +17,21 @@ const items: ProjectEntry[] = (await getCollection("projects"))
   id="project"
   class="px-4 md:px-20 py-20 scroll-mt-24 md:scroll-mt-32 max-w-9xl mx-auto"
 >
-  <div
-    class="italic mb-6 self-start font-['Instrument_Serif']
-           text-4xl md:text-5xl"
-  >
-    Projects
-  </div>
+  {pageHeading ? (
+    <h1
+      class="italic mb-6 self-start font-['Instrument_Serif']
+             text-4xl md:text-5xl"
+    >
+      Projects
+    </h1>
+  ) : (
+    <h2
+      class="italic mb-6 self-start font-['Instrument_Serif']
+             text-4xl md:text-5xl"
+    >
+      Projects
+    </h2>
+  )}
 
   <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
     {
@@ -127,7 +137,7 @@ const items: ProjectEntry[] = (await getCollection("projects"))
   inView(
     "#project",
     (el) => {
-      const title = el.querySelector("div.italic");
+      const title = el.querySelector("h2, h3");
       const cards = el.querySelectorAll("article");
 
       if (title) {

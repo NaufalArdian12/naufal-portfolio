@@ -5,15 +5,32 @@ import "../../styles/global.css";
 import IntroReveal from "../IntroReveal.solid.tsx";
 
 const {
-  title = "Naufal Ardian — Technology Enthusiast",
-  description = "Tech enthusiast & lifelong learner.",
+  title = "Naufal Ardian | Full Stack Developer",
+  description = "Portfolio of Naufal Ardian, Full Stack Developer specializing in Next.js, Astro, Flutter, Laravel, PostgreSQL, UI/UX, and modern web technologies.",
+  path = Astro.url.pathname,
+  image = "/images/nopals.png",
+  type = "website",
+  noindex = false,
+  structuredData = [],
 } = Astro.props;
+
+const site = Astro.site ?? new URL("https://noopal.my.id");
+const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+const canonicalUrl = new URL(normalizedPath, site).toString();
+const socialImageUrl = new URL(image, site).toString();
+const robotsContent = noindex ? "noindex, nofollow" : "index, follow";
+const schemaList = Array.isArray(structuredData)
+  ? structuredData.filter(Boolean)
+  : structuredData
+    ? [structuredData]
+    : [];
 ---
 
 <html lang="en" class="scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon_io/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png" />
@@ -21,6 +38,23 @@ const {
     <link rel="manifest" href="/favicon_io/site.webmanifest" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content="Naufal Ardian" />
+    <meta name="robots" content={robotsContent} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:site_name" content="Naufal Ardian" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={socialImageUrl} />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageUrl} />
+    {schemaList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
 
     <script is:inline>
       (function () {

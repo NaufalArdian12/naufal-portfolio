@@ -13,11 +13,11 @@ const items: InsightEntry[] = (await getCollection("insights"))
   class="px-4 md:px-20 py-20 scroll-mt-24 md:scroll-mt-32 max-w-9xl mx-auto bg-[#fafafa] md:rounded-[3rem] my-10 border border-black/5"
 >
   <div class="flex justify-between items-end mb-10">
-    <div
+    <h2
       class="italic font-['Instrument_Serif'] text-4xl md:text-5xl"
     >
       Insights & Journal
-    </div>
+    </h2>
   </div>
 
   <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -59,7 +59,7 @@ const items: InsightEntry[] = (await getCollection("insights"))
   inView(
     "#insights",
     (el) => {
-      const title = el.querySelector("div.italic");
+      const title = el.querySelector("h2");
       const link = el.querySelector("a");
       const cards = el.querySelectorAll("article");
 

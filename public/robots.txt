@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://noopal.my.id/sitemap-index.xml

@@ -8,10 +8,10 @@ const items = (await getCollection("certifications"))
 ---
 
 <section id="certifications" class="px-4 md:px-20 py-20 scroll-mt-24 md:scroll-mt-32 max-w-9xl mx-auto">
-  <div class="italic mb-6 self-start font-['Instrument_Serif']
+  <h2 class="italic mb-6 self-start font-['Instrument_Serif']
            text-4xl md:text-5xl">
     Certifications
-  </div>
+  </h2>
 
   <ul class="mt-6 grid gap-4 md:gap-6 max-w-full grid-cols-1 sm:grid-cols-2">
     {items.map((entry) => (
@@ -23,7 +23,7 @@ const items = (await getCollection("certifications"))
 <script>
   import { animate, inView, stagger } from "motion";
   inView("#certifications", (el) => {
-    const title = el.querySelector("div.italic");
+    const title = el.querySelector("h2");
     const cards = el.querySelectorAll("li");
 
     if (title) {

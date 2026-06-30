@@ -13,6 +13,10 @@ export async function getStaticPaths() {
 
 const { insight } = Astro.props;
 const { Content } = await render(insight);
+const pageTitle = `${insight.data.title} | Naufal Ardian`;
+const pageDescription = insight.data.description;
+const pagePath = `/insights/${insight.slug}/`;
+const pageImage = insight.data.image ?? "/images/nopals.png";
 
 const allInsights = await getCollection('insights');
 const recommendedInsights = allInsights
@@ -21,7 +25,13 @@ const recommendedInsights = allInsights
   .slice(0, 2);
 ---
 
-<BaseLayout title={insight.data.title}>
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  path={pagePath}
+  image={pageImage}
+  type="article"
+>
   <ReadingProgress client:load />
   
   <article class="prose max-w-none w-full max-w-5xl mx-auto pt-32 md:pt-40 pb-20 px-4 md:px-20 md:prose-lg lg:prose-xl font-serif text-gray-800" id="insight-article">

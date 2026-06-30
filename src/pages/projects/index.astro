@@ -1,0 +1,21 @@
+---
+import BaseLayout from "../../components/layouts/BaseLayout.astro";
+import Project from "../../components/sections/Project.astro";
+---
+
+<BaseLayout
+  title="Projects | Naufal Ardian"
+  description="Selected portfolio projects by Naufal Ardian across Next.js, Astro, Flutter, Laravel, PostgreSQL, UI/UX, and product engineering."
+  path="/projects/"
+>
+  <section class="px-4 md:px-20 pt-28 md:pt-36 pb-8 max-w-5xl mx-auto">
+    <h1 class="text-5xl md:text-7xl font-bold tracking-tight mb-6 font-['Instrument_Serif'] italic">
+      Portfolio Projects
+    </h1>
+    <p class="text-xl text-gray-600 max-w-3xl leading-relaxed">
+      A selection of software, product, and UI/UX work by Naufal Ardian across
+      web and mobile experiences.
+    </p>
+  </section>
+  <Project />
+</BaseLayout>
