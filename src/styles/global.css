@@ -25,3 +25,44 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Animated soft blue gradient behind every page */
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+
+body::before {
+  background:
+    radial-gradient(40% 35% at 20% 25%, rgba(65, 128, 232, 0.20), transparent 70%),
+    radial-gradient(35% 30% at 80% 20%, rgba(0, 72, 191, 0.12), transparent 70%),
+    radial-gradient(45% 40% at 70% 85%, rgba(125, 170, 255, 0.18), transparent 70%);
+  animation: bg-drift-a 22s ease-in-out infinite alternate;
+}
+
+body::after {
+  background:
+    radial-gradient(35% 30% at 30% 80%, rgba(0, 72, 191, 0.10), transparent 70%),
+    radial-gradient(30% 30% at 90% 55%, rgba(100, 160, 255, 0.14), transparent 70%);
+  animation: bg-drift-b 28s ease-in-out infinite alternate;
+}
+
+@keyframes bg-drift-a {
+  from { transform: translate3d(-4%, -3%, 0) scale(1); }
+  to   { transform: translate3d(5%, 4%, 0) scale(1.12); }
+}
+
+@keyframes bg-drift-b {
+  from { transform: translate3d(4%, 3%, 0) scale(1.1); }
+  to   { transform: translate3d(-5%, -4%, 0) rotate(8deg) scale(1); }
+}

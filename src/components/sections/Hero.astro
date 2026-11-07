@@ -3,32 +3,51 @@ import Button from "../ui/Button.solid.tsx";
 import ImageTrail from "../ui/ImageTrail.tsx";
 ---
 
-<section class="flex flex-col px-4 sm:px-8 md:px-20 py-16 md:py-26">
+<section
+  id="hero-section"
+  class="relative flex flex-col px-4 sm:px-8 md:px-20 py-16 md:py-26"
+>
+  <!-- Decorative background (non-interactive) -->
+  <div class="hero-bg" aria-hidden="true">
+    <div class="hero-grid"></div>
+    <span class="hero-glyph g1">&lt;/&gt;</span>
+    <span class="hero-glyph g2">{ }</span>
+    <span class="hero-glyph g3">&amp;&amp;</span>
+    <span class="hero-glyph g4">=&gt;</span>
+    <span class="hero-chip c1">Next.js</span>
+    <span class="hero-chip c2">Astro</span>
+    <span class="hero-chip c3">Flutter</span>
+    <span class="hero-chip c4">Laravel</span>
+    <span class="hero-chip c5">PostgreSQL</span>
+    <div class="hero-ring r1"></div>
+    <div class="hero-ring r2"></div>
+  </div>
+
+  <div
+    id="image-trail-container"
+    class="absolute inset-0 z-[100] h-full w-full"
+  >
+    <ImageTrail
+      client:load
+      items={[
+        "/gwej/gwej1.jpeg",
+        "/gwej/gwej2.jpeg",
+        "/gwej/gwej3.jpeg",
+        "/gwej/gwej4.jpeg",
+        "/gwej/gwej5.jpeg",
+      ]}
+      variant={1}
+    />
+  </div>
+
   <div
     id="hero-title"
     class="flex flex-col justify-center w-full max-w-3xl mx-auto
           sm:px-6 md:px-12
            py-12 sm:py-12 md:py-12
            min-h-[70vh] md:min-h-[50vh]
-           text-center md:text-left select-none relative"
+           text-center md:text-left select-none relative z-10"
   >
-    <div
-      id="image-trail-container"
-      class="absolute inset-0 z-100 h-full w-full"
-    >
-      <ImageTrail
-        client:load
-        items={[
-          "/gwej/gwej1.jpeg",
-          "/gwej/gwej2.jpeg",
-          "/gwej/gwej3.jpeg",
-          "/gwej/gwej4.jpeg",
-          "/gwej/gwej5.jpeg",
-        ]}
-        variant={1}
-      />
-    </div>
-
     <h1
       class="font-['Instrument_Serif'] font-[400] text-black
              text-[clamp(3rem,8vw,5.875rem)] md:text-[clamp(2.5rem,8vw,5.875rem)]
@@ -45,10 +64,18 @@ import ImageTrail from "../ui/ImageTrail.tsx";
         />
       </span>
 
-      <div class="mt-1 md:-mt-7 leading-tight md:leading-24">
+      <div
+        id="role-block"
+        class="mt-1 md:-mt-7 leading-tight md:leading-24"
+      >
         <span class="font-normal">
           <span class="text-black"> Ardian a</span>
-          <span class="text-[#0048BF]"> Full Stack Developer.</span>
+          <span class="text-[#0048BF]">
+            <span id="typed-role">Full Stack Developer.</span><span
+              id="typed-caret"
+              class="typed-caret"
+              aria-hidden="true"></span>
+          </span>
         </span>
       </div>
     </h1>
@@ -66,7 +93,7 @@ import ImageTrail from "../ui/ImageTrail.tsx";
     <div
       class="flex flex-col sm:flex-row gap-3 sm:gap-4
            justify-center md:justify-start items-stretch sm:items-center md:items-start
-           text-xl z-10 mb-64"
+           text-xl relative z-[110] mb-64"
     >
       <Button
         variant="primary"
@@ -88,7 +115,7 @@ import ImageTrail from "../ui/ImageTrail.tsx";
   </div>
 
   <div
-    class="flex flex-col md:flex-row items-center md:items-center justify-between gap-6 md:gap-0"
+    class="relative z-[110] flex flex-col md:flex-row items-center md:items-center justify-between gap-6 md:gap-0"
   >
     <div
       class="flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-2 text-lg md:text-xl text-gray-500"
@@ -123,11 +150,92 @@ import ImageTrail from "../ui/ImageTrail.tsx";
     transition: opacity 0.3s; /* Tambahkan transisi di CSS */
     height: 100%;
     width: 100%;
-    overflow: hidden;
+    pointer-events: auto;
   }
 
-  #hero-title:hover #image-trail-container {
+  #hero-section:hover #image-trail-container {
     opacity: 1; /* Muncul saat hover */
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(0, 72, 191, 0.22) 1px, transparent 1.5px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 40%, #000 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 40%, #000 20%, transparent 75%);
+    animation: grid-pan 40s linear infinite;
+  }
+  @keyframes grid-pan {
+    to { background-position: 280px 280px; }
+  }
+  .hero-ring {
+    position: absolute;
+    border-radius: 9999px;
+    border: 1px solid rgba(0, 72, 191, 0.14);
+  }
+  .r1 { width: 38rem; height: 38rem; right: -12rem; top: -8rem; animation: spin-slow 60s linear infinite; border-style: dashed; }
+  .r2 { width: 26rem; height: 26rem; left: -9rem; bottom: 4rem; animation: spin-slow 80s linear infinite reverse; }
+  @keyframes spin-slow { to { transform: rotate(360deg); } }
+
+  .hero-glyph {
+    position: absolute;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    color: rgba(0, 72, 191, 0.25);
+    animation: float-y 7s ease-in-out infinite;
+  }
+  .g1 { left: 8%;  top: 22%; }
+  .g2 { right: 10%; top: 18%; animation-delay: -2s; }
+  .g3 { right: 14%; bottom: 30%; animation-delay: -4s; }
+  .g4 { left: 12%; bottom: 26%; animation-delay: -1s; }
+
+  .hero-chip {
+    position: absolute;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+    color: #1f3a73;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(0, 72, 191, 0.15);
+    border-radius: 9999px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0, 72, 191, 0.08);
+    animation: float-y 8s ease-in-out infinite;
+  }
+  .c1 { left: 6%;  top: 40%; animation-delay: -1s; }
+  .c2 { right: 8%; top: 36%; animation-delay: -3s; }
+  .c3 { left: 14%; bottom: 14%; animation-delay: -5s; }
+  .c4 { right: 16%; bottom: 16%; animation-delay: -2s; }
+  .c5 { right: 26%; top: 12%; animation-delay: -6s; }
+  @keyframes float-y {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-16px) rotate(2deg); }
+  }
+  @media (max-width: 1023px) {
+    .hero-chip, .hero-glyph { display: none; }
+    .r1 { width: 22rem; height: 22rem; right: -10rem; }
+    .r2 { display: none; }
+  }
+
+  .typed-caret {
+    display: inline-block;
+    width: 0.05em;
+    height: 0.8em;
+    margin-left: 0.06em;
+    vertical-align: -0.05em;
+    background: #0048BF;
+    animation: caret-blink 1s steps(1) infinite;
+  }
+  @keyframes caret-blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-grid, .hero-ring, .hero-glyph, .hero-chip { animation: none; }
   }
 </style>
 
@@ -156,4 +264,61 @@ import ImageTrail from "../ui/ImageTrail.tsx";
   });
 
   observer.observe(document.documentElement, { attributes: true });
+  const roleEl = document.getElementById("typed-role");
+  const roles = [
+    "Full Stack Developer.",
+    "Mobile App Developer.",
+    "UI/UX Designer.",
+    "Web Engineer.",
+  ];
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Lock the title block height to the tallest role so nothing below shifts.
+  const roleBlock = document.getElementById("role-block");
+  const lockHeight = () => {
+    if (!roleEl || !roleBlock) return;
+    const current = roleEl.textContent;
+    roleBlock.style.minHeight = "";
+    let max = 0;
+    for (const r of roles) {
+      roleEl.textContent = r;
+      max = Math.max(max, roleBlock.offsetHeight);
+    }
+    roleEl.textContent = current;
+    roleBlock.style.minHeight = max + "px";
+  };
+  lockHeight();
+  document.fonts?.ready.then(lockHeight);
+  let resizeRaf = 0;
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(lockHeight);
+  });
+
+  if (roleEl && !reduce) {
+    let ri = 0;
+    let ci = roles[0].length;
+    let deleting = true;
+    const tick = () => {
+      const word = roles[ri];
+      if (!deleting) {
+        ci++;
+        roleEl.textContent = word.slice(0, ci);
+        if (ci === word.length) {
+          deleting = true;
+          return setTimeout(tick, 1800);
+        }
+        return setTimeout(tick, 70);
+      }
+      ci--;
+      roleEl.textContent = word.slice(0, ci);
+      if (ci === 0) {
+        deleting = false;
+        ri = (ri + 1) % roles.length;
+        return setTimeout(tick, 250);
+      }
+      setTimeout(tick, 35);
+    };
+    setTimeout(tick, 2500);
+  }
 </script>
