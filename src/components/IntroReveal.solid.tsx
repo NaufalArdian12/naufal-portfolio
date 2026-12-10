@@ -23,7 +23,7 @@ export default function IntroReveal() {
     const ease = (t: number) => 1 - Math.pow(1 - t, 3);
     const step = () => {
       const elapsed = performance.now() - startedAt;
-      const t = Math.min(1, elapsed / 1200);
+      const t = Math.min(1, elapsed / 800);
       setProgress(Math.floor(ease(t) * 100));
       if (t < 1) {
         rafId = requestAnimationFrame(step);
@@ -67,6 +67,14 @@ export default function IntroReveal() {
   };
 
   onMount(() => {
+    // The inline head script only sets data-intro on the first visit of a session.
+    const firstVisit = document.documentElement.dataset.intro === "on";
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!firstVisit || reduce) {
+      unlockPage();
+      document.getElementById("intro-root")?.remove();
+      return;
+    }
     setMounted(true);
     document.addEventListener("keydown", onKey);
 

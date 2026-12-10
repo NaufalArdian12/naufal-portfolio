@@ -1,0 +1,33 @@
+---
+const groups = [
+  { title: "Frontend", items: ["Next.js", "React", "Astro", "Tailwind CSS"] },
+  { title: "Mobile", items: ["Flutter"] },
+  { title: "Backend & Data", items: ["Laravel", "PostgreSQL", "MySQL", "Python"] },
+  { title: "Design", items: ["UI/UX Design", "Figma", "Prototyping", "Design Thinking"] },
+];
+---
+
+<section id="skills" class="px-4 md:px-16 py-16 scroll-mt-24 max-w-3xl mx-auto">
+  <h2 class="italic mb-6 font-['Instrument_Serif'] text-4xl md:text-5xl">
+    Skills
+  </h2>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    {
+      groups.map((group) => (
+        <div class="rounded-2xl border border-black/10 bg-white/80 p-5 shadow-[0_10px_24px_rgba(0,0,0,.05)]">
+          <h3 class="font-['Instrument_Serif'] text-2xl text-[#0048BF]">
+            {group.title}
+          </h3>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {group.items.map((item) => (
+              <li class="rounded-full border border-black/10 px-3 py-1 text-sm text-gray-700">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
