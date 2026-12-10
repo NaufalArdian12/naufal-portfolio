@@ -1,6 +1,9 @@
 /* @refresh skip */
 /** @jsxImportSource react */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const MAX_SCALE = 5;
+const IDENTITY = { s: 1, x: 0, y: 0 };
 
 type Props = {
   src: string;
@@ -24,19 +27,15 @@ export default function ImagePreviewer({
   const rootRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
-  const [scale, setScale] = useState(1);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
-  const [dims, setDims] = useState({ cw: 0, ch: 0, iw: 0, ih: 0 });
+  const [view, setView] = useState(IDENTITY);
+  const [smooth, setSmooth] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
   //
   // helpers
   //
-  const reset = () => {
-    setScale(1);
-    setPos({ x: 0, y: 0 });
-  };
+  const reset = () => setView(IDENTITY);
 
   // ripple click
   function addRipple(e: React.MouseEvent<HTMLElement>) {
@@ -85,106 +84,105 @@ export default function ImagePreviewer({
   };
 
   //
-  // size
+  // zoom & pan
   //
-  const measure = () => {
+  // Keeps the image inside the viewport. offsetWidth/Height ignore transforms,
+  // so they are the image size at 100%.
+  const clampView = (s: number, x: number, y: number) => {
     const root = rootRef.current,
       img = imgRef.current;
-    if (!root || !img) return;
-    const cw = root.clientWidth;
-    const ch = root.clientHeight;
-    const nw = img.naturalWidth || img.width;
-    const nh = img.naturalHeight || img.height;
-    setDims({ cw, ch, iw: nw, ih: nh });
-  };
-
-  useLayoutEffect(() => {
-    measure();
-    const f = () => measure();
-    window.addEventListener("resize", f);
-    return () => window.removeEventListener("resize", f);
-  }, []);
-
-  //
-  // clamp
-  //
-  const clampPos = (nextX: number, nextY: number, nextScale = scale) => {
-    const { cw, ch, iw, ih } = dims;
-    if (!cw || !ch || !iw || !ih) return { x: 0, y: 0 };
-
-    const ratio = Math.min(cw / iw, ch / ih);
-    const baseW = iw * ratio;
-    const baseH = ih * ratio;
-    const curW = baseW * nextScale;
-    const curH = baseH * nextScale;
-
-    const maxX = Math.max(0, (curW - cw) / 2);
-    const maxY = Math.max(0, (curH - ch) / 2);
-
+    const scale = Math.max(1, Math.min(MAX_SCALE, s));
+    if (!root || !img) return IDENTITY;
+    const maxX = Math.max(0, (img.offsetWidth * scale - root.clientWidth) / 2);
+    const maxY = Math.max(0, (img.offsetHeight * scale - root.clientHeight) / 2);
     return {
-      x: Math.max(-maxX, Math.min(maxX, nextX)),
-      y: Math.max(-maxY, Math.min(maxY, nextY)),
+      s: scale,
+      x: Math.max(-maxX, Math.min(maxX, x)),
+      y: Math.max(-maxY, Math.min(maxY, y)),
     };
   };
 
-  //
-  // wheel zoom
-  //
+  // Zoom by a factor while the point under the cursor stays put.
+  const zoomAt = (factor: number, clientX?: number, clientY?: number) => {
+    const r = rootRef.current?.getBoundingClientRect();
+    if (!r) return;
+    const px = clientX === undefined ? 0 : clientX - r.left - r.width / 2;
+    const py = clientY === undefined ? 0 : clientY - r.top - r.height / 2;
+    setView((v) => {
+      const s = Math.max(1, Math.min(MAX_SCALE, v.s * factor));
+      const k = s / v.s;
+      return clampView(s, px - (px - v.x) * k, py - (py - v.y) * k);
+    });
+  };
+
+  const stepZoom = (factor: number) => {
+    setSmooth(true);
+    zoomAt(factor);
+  };
+
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    const pointers = new Map<number, { x: number; y: number }>();
+
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const delta = -Math.sign(e.deltaY) * 0.12;
-      const next = Math.max(1, Math.min(6, scale + delta));
-      if (next === scale) return;
-      const clamped = clampPos(pos.x, pos.y, next);
-      setScale(next);
-      setPos(clamped);
+      setSmooth(false);
+      // Proportional to the scroll amount; trackpad pinch arrives with ctrlKey.
+      const delta = Math.max(-100, Math.min(100, e.deltaY * (e.deltaMode === 1 ? 16 : 1)));
+      zoomAt(Math.exp(-delta * (e.ctrlKey ? 0.01 : 0.002)), e.clientX, e.clientY);
     };
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      root.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      setSmooth(false);
+    };
+    const onMove = (e: PointerEvent) => {
+      const prev = pointers.get(e.pointerId);
+      if (!prev) return;
+      const next = { x: e.clientX, y: e.clientY };
+      pointers.set(e.pointerId, next);
+      const other = [...pointers.entries()].find(([id]) => id !== e.pointerId)?.[1];
+      if (other) {
+        // two fingers: pinch
+        const before = Math.hypot(prev.x - other.x, prev.y - other.y);
+        const after = Math.hypot(next.x - other.x, next.y - other.y);
+        if (before > 0) zoomAt(after / before, (next.x + other.x) / 2, (next.y + other.y) / 2);
+      } else {
+        setView((v) => clampView(v.s, v.x + next.x - prev.x, v.y + next.y - prev.y));
+      }
+    };
+    const onUp = (e: PointerEvent) => pointers.delete(e.pointerId);
+    const onDouble = (e: MouseEvent) => {
+      setSmooth(true);
+      setView((v) => {
+        if (v.s > 1) return IDENTITY;
+        const r = root.getBoundingClientRect();
+        const px = e.clientX - r.left - r.width / 2;
+        const py = e.clientY - r.top - r.height / 2;
+        return clampView(2.5, px * -1.5, py * -1.5);
+      });
+    };
+    const onResize = () => setView((v) => clampView(v.s, v.x, v.y));
+
     root.addEventListener("wheel", onWheel, { passive: false });
-    return () => root.removeEventListener("wheel", onWheel as any);
-  }, [scale, pos, dims]);
-
-  //
-  // drag
-  //
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-
-    let dragging = false,
-      lastX = 0,
-      lastY = 0;
-
-    const onDown = (e: MouseEvent) => {
-      if (scale <= 1) return;
-      dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-    };
-    const onMove = (e: MouseEvent) => {
-      if (!dragging) return;
-      const dx = e.clientX - lastX,
-        dy = e.clientY - lastY;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      const c = clampPos(pos.x + dx, pos.y + dy);
-      setPos(c);
-    };
-    const onUp = () => {
-      dragging = false;
-    };
-
-    root.addEventListener("mousedown", onDown);
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
+    root.addEventListener("pointerdown", onDown);
+    root.addEventListener("pointermove", onMove);
+    root.addEventListener("pointerup", onUp);
+    root.addEventListener("pointercancel", onUp);
+    root.addEventListener("dblclick", onDouble);
+    window.addEventListener("resize", onResize);
     return () => {
-      root.removeEventListener("mousedown", onDown);
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
+      root.removeEventListener("wheel", onWheel);
+      root.removeEventListener("pointerdown", onDown);
+      root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerup", onUp);
+      root.removeEventListener("pointercancel", onUp);
+      root.removeEventListener("dblclick", onDouble);
+      window.removeEventListener("resize", onResize);
     };
-  }, [scale, pos, dims]);
+  }, []);
 
   //
   // overlay klik
@@ -278,20 +276,24 @@ export default function ImagePreviewer({
             <div className="text-sm font-medium truncate px-1">{title || alt}</div>
             <div className="flex items-center gap-1">
               <button
-                onClick={() => setScale((s) => Math.max(1, s - 0.2))}
-                className="px-2 py-1 rounded border text-sm"
+                onClick={() => stepZoom(1 / 1.4)}
+                aria-label="Zoom out"
+                disabled={view.s <= 1}
+                className="px-2 py-1 rounded border text-sm disabled:opacity-40"
               >
                 −
               </button>
               <button
-                onClick={() => { setScale(1); setPos({ x: 0, y: 0 }); }}
+                onClick={() => { setSmooth(true); reset(); }}
                 className="px-2 py-1 rounded border text-sm"
               >
-                Reset
+                {Math.round(view.s * 100)}%
               </button>
               <button
-                onClick={() => setScale((s) => Math.min(6, s + 0.2))}
-                className="px-2 py-1 rounded border text-sm"
+                onClick={() => stepZoom(1.4)}
+                aria-label="Zoom in"
+                disabled={view.s >= MAX_SCALE}
+                className="px-2 py-1 rounded border text-sm disabled:opacity-40"
               >
                 +
               </button>
@@ -301,21 +303,23 @@ export default function ImagePreviewer({
           <div
             ref={rootRef}
             style={{ height: "min(70vh, 80dvh)" }}
-            className="relative bg-neutral-50 flex items-center justify-center overflow-hidden p-2 md:p-3"
+            className={[
+              "relative bg-neutral-50 flex items-center justify-center overflow-hidden p-2 md:p-3 touch-none",
+              view.s > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in",
+            ].join(" ")}
           >
             <img
               ref={imgRef}
               src={src}
               alt={alt}
-              onLoad={measure}
               draggable={false}
               className={[
-                "select-none will-change-transform max-w-full max-h-full object-contain",
-                "opacity-0 transition-opacity duration-150",
+                "select-none max-w-full max-h-full object-contain",
+                smooth ? "transition-[transform,opacity] duration-200" : "transition-opacity duration-150",
                 isOpen ? "opacity-100" : "opacity-0",
               ].join(" ")}
               style={{
-                transform: `translate(${pos.x}px, ${pos.y}px) scale(${scale})`,
+                transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})`,
                 transformOrigin: "center center",
               }}
             />
